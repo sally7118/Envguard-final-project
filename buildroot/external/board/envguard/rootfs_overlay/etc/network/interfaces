@@ -1,0 +1,10 @@
+# EnvGuard: direct Ethernet cable Pi <-> development PC (own subnet, no gateway)
+#   Pi  192.168.50.2   (this file)
+#   PC  192.168.50.1   (rsyslog receiver, see etc/rsyslog.conf)
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet static
+    address 192.168.50.2
+    netmask 255.255.255.0

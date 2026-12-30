@@ -1,0 +1,28 @@
+#!/bin/sh
+# EnvGuard: starts envmond (and crond, if S50crond has not started it already).
+# crond reads /etc/cron/crontabs/root (BusyBox CONFIG_FEATURE_CROND_DIR=/etc/cron) -> logrotate.
+# rsyslogd is started earlier by /etc/init.d/S01rsyslogd (rsyslog package).
+# chronyd is started earlier by /etc/init.d/S49chronyd and takes the time from the PC (192.168.50.1).
+DAEMON=/usr/bin/envmond
+PIDFILE=/var/run/envmond.pid
+ARGS="-t 35 -H 2 -n 2 -P"       # threshold 35 C, hysteresis 2 C, 2 samples to confirm, -P: flame module is active-high (KY-026 tested)
+
+case "$1" in
+  start)
+    mkdir -p /var/lib
+    if command -v crond >/dev/null 2>&1 && ! pidof crond >/dev/null; then
+        crond                       # BusyBox default dir: /etc/cron/crontabs
+    fi
+    # wait up to 20 s for chronyd to set the clock, so the first events carry the right time;
+    # if the PC does not answer, start anyway (envmond's timers use CLOCK_MONOTONIC)
+    if command -v chronyc >/dev/null 2>&1; then
+        chronyc waitsync 20 0 0 1 >/dev/null 2>&1 || echo "envguard: clock not synchronised, starting anyway"
+    fi
+    start-stop-daemon -S -b -m -p $PIDFILE -x $DAEMON -- $ARGS
+    ;;
+  stop)
+    start-stop-daemon -K -p $PIDFILE
+    ;;
+  restart) "$0" stop; sleep 1; "$0" start ;;
+  *) echo "usage: $0 {start|stop|restart}"; exit 1 ;;
+esac

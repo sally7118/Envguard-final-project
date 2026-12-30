@@ -1,0 +1,2 @@
+# BusyBox crond: check the logs every minute (logrotate only rotates files > 100k)
+* * * * * /usr/sbin/logrotate -s /var/lib/logrotate.status /etc/logrotate.conf

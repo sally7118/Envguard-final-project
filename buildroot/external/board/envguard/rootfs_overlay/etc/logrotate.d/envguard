@@ -1,0 +1,14 @@
+# /var/log is in RAM (tmpfs) on Buildroot: keep it small.
+# /var/log -> /tmp is world-writable (1777), so logrotate needs "su" or it skips the files.
+/var/log/envguard.log /var/log/messages {
+    su root root
+    size 100k
+    rotate 4
+    compress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        kill -HUP $(cat /var/run/rsyslogd.pid 2>/dev/null) 2>/dev/null || true
+    endscript
+}

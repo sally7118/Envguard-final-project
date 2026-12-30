@@ -1,0 +1,22 @@
+# Please note that this is only a sample, we recommend you to change it to fit
+# your needs.
+# You should override this file using BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE.
+# See http://buildroot.org/manual.html#rootfs-custom
+# and http://elinux.org/RPiconfig for a description of config.txt syntax
+
+kernel=Image
+
+# To use an external initramfs file
+#initramfs rootfs.cpio.gz
+
+# Disable overscan assuming the display supports displaying the full resolution
+# If the text shown on the screen disappears off the edge, comment this out
+disable_overscan=1
+
+# EnvGuard: enable I2C1 on header pins 3 (SDA) and 5 (SCL) -> /dev/i2c-1
+dtparam=i2c_arm=on
+
+# EnvGuard: UART0 on header pins 8 (TXD, GPIO14) and 10 (RXD, GPIO15) -> /dev/ttyAMA0
+# serial console for a 3.3V USB-TTL cable (GND pin 6), see cmdline_5.txt
+dtparam=uart0=on
+enable_rp1_uart=1

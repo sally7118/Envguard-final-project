@@ -1,0 +1,16 @@
+# /etc/monitrc - EnvGuard: monit watches envmond and starts it again if it dies.
+# Must be mode 0600 (monit refuses a wider control file): set by board/envguard/post-build.sh.
+set daemon 5                        # check every 5 s
+    with start delay 10             # first check 10 s after monit starts (S95, after S90 has started envmond)
+set log syslog                      # monit messages -> /var/log/messages (not forwarded to the PC)
+set pidfile   /var/run/monit.pid
+set idfile    /var/lib/monit.id
+set statefile /var/lib/monit.state
+set httpd port 2812 and use address localhost   # local only: needed by "monit status" / "monit summary"
+    allow localhost
+
+check process envmond with pidfile /var/run/envmond.pid
+    start program = "/etc/init.d/S90envguard start" with timeout 40 seconds
+    stop program  = "/etc/init.d/S90envguard stop"
+    # envmond exits at once if it cannot get its GPIO lines: do not restart it forever
+    if 5 restarts within 5 cycles then unmonitor

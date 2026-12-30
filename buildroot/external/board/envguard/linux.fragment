@@ -1,0 +1,11 @@
+# EnvGuard additions to bcm2712_defconfig (built in, because the Buildroot
+# image has no udev/mdev that would load modules automatically)
+CONFIG_I2C=y
+CONFIG_I2C_CHARDEV=y
+# RP1 I2C controllers (I2C1 on header pins 3/5) are Synopsys DesignWare
+CONFIG_I2C_DESIGNWARE_CORE=y
+CONFIG_I2C_DESIGNWARE_PLATFORM=y
+CONFIG_GPIO_CDEV=y
+CONFIG_UNIX=y
+CONFIG_NFS_FS=y
+CONFIG_NFS_V3=y

@@ -1,0 +1,14 @@
+config BR2_PACKAGE_ENVGUARD
+	bool "envguard"
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_10 # libgpiod2
+	depends on !BR2_PACKAGE_LIBGPIOD # libgpiod2 replaces libgpiod (1.x)
+	select BR2_PACKAGE_LIBGPIOD2
+	help
+	  EnvGuard: temperature (BME280) and flame alarm daemon
+	  (envmond) with LED, buzzer and mute button. Events are
+	  logged with syslog() and handled by rsyslog.
+	  Needs libgpiod >= 2.0 (Buildroot package "libgpiod2").
+
+comment "envguard needs a toolchain w/ threads, headers >= 5.10"
+	depends on !BR2_TOOLCHAIN_HAS_THREADS || !BR2_TOOLCHAIN_HEADERS_AT_LEAST_5_10

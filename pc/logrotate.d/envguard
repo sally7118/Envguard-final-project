@@ -1,0 +1,12 @@
+# /etc/logrotate.d/envguard - development PC
+/var/log/envguard/events.csv {
+    weekly
+    rotate 8
+    compress
+    delaycompress
+    missingok
+    notifempty
+    postrotate
+        /usr/bin/systemctl kill -s HUP rsyslog.service
+    endscript
+}

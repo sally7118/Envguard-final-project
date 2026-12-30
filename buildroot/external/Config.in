@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_ENVGUARD_PATH/package/envguard/Config.in"

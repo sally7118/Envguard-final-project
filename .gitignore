@@ -1,0 +1,11 @@
+# build results - never in the repository
+envmond
+envmond_sim
+tests/test_alert
+*.o
+output*/
+dl/
+*.img
+*.log
+t.txt
+in.txt

@@ -1,0 +1,15 @@
+#!/bin/sh
+# EnvGuard: starts monit, which watches envmond (see /etc/monitrc).
+# Runs after S90envguard, so envmond is already up when monit starts checking.
+case "$1" in
+  start)
+    printf "Starting monit: "
+    /usr/bin/monit -c /etc/monitrc && echo "OK" || echo "FAIL"
+    ;;
+  stop)
+    printf "Stopping monit: "
+    /usr/bin/monit -c /etc/monitrc quit && echo "OK" || echo "FAIL"
+    ;;
+  restart) "$0" stop; sleep 1; "$0" start ;;
+  *) echo "usage: $0 {start|stop|restart}"; exit 1 ;;
+esac
