@@ -4,8 +4,8 @@ The Buildroot tree of the course (`rpi-buildroot-2026.08`) is **not changed**. A
 in two equivalent forms:
 
 1. `external/` – a Buildroot external tree (`BR2_EXTERNAL`). This is how the tested image was built.
-2. `../patches/envguard-rpi-buildroot-2026.08.patch` – the same files as a patch against the course tree,
-   made from `external/` by `make-patch.sh`.
+2. A patch against the course tree, made from `external/` by `make-patch.sh` and kept in a separate repository:
+   https://github.com/sally7118/envguard-buildroot-patch
 
 ## external/
 | Path | What it is |
@@ -36,7 +36,7 @@ make -C $HOME/eg/output14                     # first build ~1.5-2 h (also build
 ## Build with the patch instead
 ```
 cd ~/rpi-buildroot-2026.08                    # a clean course tree
-patch -p1 < ~/eg/envguard/patches/envguard-rpi-buildroot-2026.08.patch
+patch -p1 < ~/eg/envguard-buildroot-patch/envguard-rpi-buildroot-2026.08.patch
 make O=$HOME/eg/output-intree envguard_rpi5_defconfig
 make -C $HOME/eg/output-intree
 ```
@@ -46,7 +46,8 @@ Use a new output directory: one that was configured with `BR2_EXTERNAL` remember
 ## Make the patch again (after changing anything in external/)
 ```
 make -C ~/eg/output14 savedefconfig BR2_DEFCONFIG=$HOME/eg/envguard/buildroot/external/configs/envguard_rpi5_defconfig
-~/eg/envguard/buildroot/make-patch.sh ~/rpi-buildroot-2026.08
+~/eg/envguard/buildroot/make-patch.sh ~/rpi-buildroot-2026.08 ~/eg/envguard-buildroot-patch/envguard-rpi-buildroot-2026.08.patch
+# then commit + push the patch repository
 ```
 `make-patch.sh` checks the defconfig is the final one, converts `$(BR2_EXTERNAL_ENVGUARD_PATH)/board/...` to `board/...`,
 writes a git-style diff (keeps the executable bit of `S90envguard`) and checks that it applies.

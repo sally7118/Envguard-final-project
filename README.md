@@ -16,15 +16,47 @@ Every top-level folder has its own README.md.
 src/, include/        envmond sources (C)                         -> src/README.md, include/README.md
 tests/                unit test of the alarm logic (make test)    -> tests/README.md
 buildroot/            Buildroot external tree + make-patch.sh     -> buildroot/README.md
-patches/              the same Buildroot changes as one patch     -> patches/README.md
 pc/                   rsyslog + logrotate for the development PC  -> pc/README.md
 ```
+The Buildroot patch is kept in its own repository (next section).
 
 ## Buildroot changes as a patch
-`patches/envguard-rpi-buildroot-2026.08.patch` – **source of the patch: the course Buildroot tree
-`rpi-buildroot-2026.08` (Buildroot 2026.08)**; the patch is relative to its root. It holds only build instructions
-(`package/envguard`, `board/envguard` with the rootfs overlay, `configs/envguard_rpi5_defconfig`, one line in
-`package/Config.in`), no `output/` and no `dl/`. It is generated from `buildroot/external/` by `buildroot/make-patch.sh`.
+
+**The patch is in a separate repository: https://github.com/sally7118/envguard-buildroot-patch**
+(file `envguard-rpi-buildroot-2026.08.patch`, with its own README).
+
+* **Source of the patch:** the Buildroot tree given in the course, `rpi-buildroot-2026.08` (Buildroot 2026.08);
+  the patch is relative to the root of that tree (`patch -p1`).
+* **Contents:** only build instructions – `package/envguard/`, one line in `package/Config.in`, `board/envguard/`
+  (firmware config, kernel/BusyBox fragments, post-build script, rootfs overlay with `/etc/init.d/S90envguard` and
+  `/etc/init.d/S95monit`) and `configs/envguard_rpi5_defconfig`. No `output/`, no `dl/`.
+* **Made from:** the external tree `buildroot/external/` of this repository by `buildroot/make-patch.sh`.
+
+### Installation: build the image from the patch
+Requirements: a Linux PC with the course tree `~/rpi-buildroot-2026.08` (clean), `git`, internet, an SD card reader.
+
+1. Get this project (the package builds `envmond` from `~/eg/envguard`) and the patch:
+   ```
+   git clone https://github.com/sally7118/Envguard-final-project- ~/eg/envguard
+   git clone https://github.com/sally7118/envguard-buildroot-patch ~/eg/envguard-buildroot-patch
+   ```
+2. Apply the patch to the course tree:
+   ```
+   cd ~/rpi-buildroot-2026.08
+   patch -p1 --dry-run < ~/eg/envguard-buildroot-patch/envguard-rpi-buildroot-2026.08.patch   # check: no FAILED
+   patch -p1 < ~/eg/envguard-buildroot-patch/envguard-rpi-buildroot-2026.08.patch
+   ```
+3. Configure and build (first build ~1.5-2 hours):
+   ```
+   make O=$HOME/eg/output-intree envguard_rpi5_defconfig
+   make -C $HOME/eg/output-intree
+   ```
+4. Flash: `sudo dd if=$HOME/eg/output-intree/images/sdcard.img of=/dev/sdX bs=4M status=progress conv=fsync && sync`
+   (check the device with `lsblk`).
+5. PC side as in [pc/README.md](pc/README.md); connect the Pi by cable, power on, after ~30 s
+   `ssh root@192.168.50.2` (password `envguard`) and `monit summary`.
+
+The same image can also be built without the patch, with the external tree – see [buildroot/README.md](buildroot/README.md).
 
 ## Wiring (physical pins) – wire only with the Pi powered off
 | Part | Pin(s) |
@@ -52,7 +84,7 @@ make O=$HOME/eg/output14 BR2_EXTERNAL=$HOME/eg/envguard/buildroot/external envgu
 make -C $HOME/eg/output14             # first build ~1.5-2 hours (also builds GCC 14), needs internet
 # result: $HOME/eg/output14/images/sdcard.img
 ```
-Or apply the patch to the course tree and build in-tree – see `patches/README.md`.
+Or apply the patch (separate repository, see "Buildroot changes as a patch" above) and build in-tree.
 `envguard_rpi5_defconfig` = `raspberrypi5_defconfig` + EnvGuard. Points that matter:
 * Internal toolchain **GCC 14, glibc, kernel headers 6.12**: `libgpiod2` (libgpiod >= 2.0) needs headers >= 5.10
   (the Bootlin "stable" toolchain has 5.4); with the Bootlin bleeding-edge one (GCC 15) the kernel hung at boot.

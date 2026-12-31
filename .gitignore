@@ -9,3 +9,5 @@ dl/
 *.log
 t.txt
 in.txt
+# the Buildroot patch lives in its own repository (envguard-buildroot-patch)
+patches/
