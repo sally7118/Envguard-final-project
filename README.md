@@ -37,7 +37,7 @@ Requirements: a Linux PC with the course tree `~/rpi-buildroot-2026.08` (clean),
 
 1. Get this project (the package builds `envmond` from `~/eg/envguard`) and the patch:
    ```
-   git clone https://github.com/sally7118/Envguard-final-project- ~/eg/envguard
+   git clone https://github.com/sally7118/Envguard-final-project ~/eg/envguard
    git clone https://github.com/sally7118/envguard-buildroot-patch ~/eg/envguard-buildroot-patch
    ```
 2. Apply the patch to the course tree:
